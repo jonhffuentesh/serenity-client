@@ -1,0 +1,72 @@
+<p-dialog [(visible)]="facturaDialogVisible" [modal]="true" [style]="{ width: '70vw' }" [contentStyle]="{ 'max-height': '80vh', overflow: 'auto' }" [closable]="false" [dismissableMask]="true">
+    <ng-template pTemplate="header">
+        <span class="text-lg font-bold">{{ esPagoFactura ? 'Pago de factura' : 'Vista previa de factura' }}</span>
+    </ng-template>
+    <div *ngIf="facturaPreview">
+        <!-- Campos editables solo para facturas nuevas -->
+        <div class="mb-4" *ngIf="!esPagoFactura">
+            <label class="block font-semibold mb-1">Cliente</label>
+            <p-select [options]="clientes" [(ngModel)]="clienteSeleccionado" optionLabel="nombre" optionValue="id" placeholder="Seleccione un cliente" styleClass="w-full"></p-select>
+        </div>
+        <div class="mb-4" *ngIf="!esPagoFactura">
+            <label class="block font-semibold mb-1">Observaciones</label>
+            <textarea [(ngModel)]="observaciones" class="w-full p-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-primary-200 text-sm resize-y" placeholder="Agrega una observación para la factura (opcional)"></textarea>
+        </div>
+
+        <!-- Información de solo lectura para pagos de facturas existentes -->
+        <div class="mb-4" *ngIf="esPagoFactura && clienteFactura">
+            <label class="block font-semibold mb-1">Cliente</label>
+            <div class="p-2 bg-gray-100 border border-gray-300 rounded text-sm">{{ clienteFactura.nombre }}</div>
+        </div>
+        <div class="mb-4" *ngIf="esPagoFactura && observacionesFactura">
+            <label class="block font-semibold mb-1">Observaciones</label>
+            <div class="p-2 bg-gray-100 border border-gray-300 rounded text-sm">{{ observacionesFactura || 'Sin observaciones' }}</div>
+        </div>
+
+        <!-- Información de la factura -->
+        <div class="mb-2"><span class="font-semibold">Mesa:</span> {{ facturaPreview.mesa.numero }}</div>
+        <table class="min-w-full text-sm mb-4">
+            <thead>
+                <tr class="bg-gray-100">
+                    <th class="px-2 py-1 text-left">Producto</th>
+                    <th class="px-2 py-1 text-right">Cantidad</th>
+                    <th class="px-2 py-1 text-right">Precio</th>
+                    <th class="px-2 py-1 text-right">Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of consumosAgrupados">
+                    <td class="px-2 py-1">{{ item.producto?.nombre }}</td>
+                    <td class="px-2 py-1 text-right">{{ item.cantidad }}</td>
+                    <td class="px-2 py-1 text-right">{{ item.precio | currency }}</td>
+                    <td class="px-2 py-1 text-right">{{ item.subtotal | currency }}</td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr class="font-bold">
+                    <td colspan="3" class="px-2 py-1 text-right">Total:</td>
+                    <td class="px-2 py-1 text-right">
+                        {{ totalFactura | currency }}
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4" *ngIf="facturaPreview?.tipoOperacion !== 'Credito'">
+            <div class="flex items-center gap-2">
+                <label class="font-semibold" for="dineroRecibido">Dinero recibido:</label>
+                <p-inputNumber id="dineroRecibido" [(ngModel)]="dineroRecibido" [min]="0" mode="decimal" inputStyleClass="w-32" placeholder="0.00" currency="COP" prefix="$ "></p-inputNumber>
+            </div>
+            <div class="flex items-center gap-2" *ngIf="dineroRecibido > 0">
+                <span class="font-semibold" *ngIf="cambio >= 0">Cambio:</span>
+                <span class="font-semibold" *ngIf="cambio < 0">Saldo pendiente:</span>
+                <span [ngClass]="{ 'text-green-600': cambio >= 0, 'text-red-600': cambio < 0 }" class="font-bold text-lg">{{ cambio | currency }}</span>
+            </div>
+        </div>
+        <div class="flex justify-end gap-2 border-t pt-4">
+            <button pButton label="Cancelar" class="p-button-secondary" (click)="facturaDialogVisible = false" title="Cancelar"></button>
+            <button pButton label="Confirmar" class="p-button-success" (click)="confirmarFactura()" title="Confirmar operación"></button>
+        </div>
+    </div>
+</p-dialog>
+
+<p-toast></p-toast>

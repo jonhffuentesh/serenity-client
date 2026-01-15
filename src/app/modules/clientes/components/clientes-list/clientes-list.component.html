@@ -1,0 +1,15 @@
+<p-toast></p-toast>
+<p-confirmDialog></p-confirmDialog>
+<div class="card">
+    <app-header-title title="Listado de Clientes"></app-header-title>
+    <app-table
+        [data]="clientes"
+        [configTable]="config"
+        [menuInput]="menu"
+        [loading]="loading"
+        [totalCount]="totalCount"
+        (onPaginacion)="OnPagination($event)"
+        (onGenerarExcel)="onGenerarExcel($event)"
+    ></app-table>
+</div>
+<app-button label="Agregar Cliente" [icon]="'pi pi-plus'" routerLink="crear"></app-button>

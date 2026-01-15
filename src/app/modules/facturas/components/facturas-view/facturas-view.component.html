@@ -1,0 +1,102 @@
+<div class="container mx-auto p-6 bg-white rounded shadow" *ngIf="!loading && factura">
+    <button (click)="goBack()" class="mb-4 px-4 py-2 bg-primary-600 text-white rounded hover:bg-primary-700 transition flex items-center gap-2"><span class="pi pi-arrow-left"></span> Volver</button>
+    <h2 class="text-2xl font-bold mb-4 flex items-center gap-4">Factura de venta: {{ factura.serial || factura.id }}</h2>
+    <!-- Estado de la factura alineado a la derecha -->
+    <div class="flex justify-end items-center mb-2">
+        <span
+            *ngIf="factura?.estado"
+            [ngClass]="{
+                'bg-orange-100 text-orange-700': factura.estado.toLowerCase() === 'pendiente',
+                'bg-green-100 text-green-700': factura.estado.toLowerCase() === 'pagada' || factura.estado.toLowerCase() === 'activa',
+                'bg-red-100 text-red-700': factura.estado.toLowerCase() === 'anulada'
+            }"
+            class="px-4 py-1 rounded-full font-semibold uppercase tracking-wide shadow"
+        >
+            {{ factura.estado.toLowerCase() === 'activa' ? 'Pagada' : factura.estado }}
+        </span>
+    </div>
+    <div
+        [ngClass]="{
+            'bg-orange-100/80 border-orange-200': factura.estado && factura.estado.toLowerCase() === 'pendiente',
+            'bg-green-100/80 border-green-200': factura.estado && (factura.estado.toLowerCase() === 'pagada' || factura.estado.toLowerCase() === 'activa'),
+            'bg-red-100/80 border-red-200': factura.estado && factura.estado.toLowerCase() === 'anulada',
+            'bg-gray-50 border-gray-200': !factura.estado
+        }"
+        class="border rounded-lg p-6 mb-8 transition-colors duration-300"
+    >
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+            <div class="flex items-center">
+                <span class="font-bold w-40">Fecha de creación:</span>
+                <span>{{ factura.fecha | date: 'medium' }}</span>
+            </div>
+            <div class="flex items-center">
+                <span class="font-bold w-40">Cliente:</span>
+                <span>{{ factura.cliente?.nombre || factura.clienteId }}</span>
+            </div>
+            <div class="flex items-center">
+                <span class="font-bold w-40">Mesa:</span>
+                <span>{{ factura.mesa?.nombre || factura.mesaId }}</span>
+            </div>
+            <div class="flex items-center">
+                <span class="font-bold w-40">Observaciones:</span>
+                <span>{{ factura.observaciones || '-' }}</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-t border-gray-200 mb-6"></div>
+
+    <h3 class="text-lg font-semibold mb-2">Detalle de la factura</h3>
+    <table class="min-w-full text-sm border rounded mb-4">
+        <thead>
+            <tr class="bg-gray-100">
+                <th class="px-2 py-1 text-left">Producto</th>
+                <th class="px-2 py-1 text-right">Cantidad</th>
+                <th class="px-2 py-1 text-right">Precio</th>
+                <th class="px-2 py-1 text-right">Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let item of detallesAgrupados">
+                <td class="px-2 py-1">{{ item.producto?.nombre }}</td>
+                <td class="px-2 py-1 text-right">{{ item.cantidad }}</td>
+                <td class="px-2 py-1 text-right">{{ item.precio | currency }}</td>
+                <td class="px-2 py-1 text-right">{{ item.subtotal | currency }}</td>
+            </tr>
+        </tbody>
+        <tfoot>
+            <tr class="font-bold">
+                <td colspan="3" class="px-2 py-1 text-right">Total:</td>
+                <td class="px-2 py-1 text-right">{{ factura.total | currency }}</td>
+            </tr>
+        </tfoot>
+    </table>
+    <!-- Dinero recibido y cambio -->
+    <div *ngIf="factura.dineroRecibido !== undefined && factura.dineroRecibido !== null" class="flex items-center gap-6 mb-4">
+        <div class="flex items-center gap-2">
+            <span class="font-semibold">Dinero recibido:</span>
+            <span>{{ factura.dineroRecibido | currency }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <span class="font-semibold" *ngIf="factura.cambio >= 0">Cambio:</span>
+            <span class="font-semibold" *ngIf="factura.cambio < 0">Saldo pendiente:</span>
+            <span [ngClass]="{ 'text-green-600': factura.cambio >= 0, 'text-red-600': factura.cambio < 0 }" class="font-bold">{{ factura.cambio | currency }}</span>
+        </div>
+    </div>
+
+    <div class="border-t border-gray-200 mt-6 mb-2"></div>
+    <div class="mt-2 flex items-center">
+        <span class="font-bold">Creado por:</span>
+        <span class="ml-2">{{ factura.auxiliar?.fullName || 'N/A' }}</span>
+    </div>
+
+    <!-- Botón Pagar factura -->
+    <div class="mb-4 flex justify-end" *ngIf="factura?.estado && factura.estado.toLowerCase() === 'pendiente'">
+        <button (click)="registrarPago()" [disabled]="loading" class="px-4 py-2 bg-green-600 text-white rounded hover:bg-green-700 transition flex items-center gap-2"><span class="pi pi-dollar"></span> Pagar factura</button>
+    </div>
+</div>
+<div *ngIf="loading" class="text-center py-8">
+    <span>Cargando factura...</span>
+</div>
+
+<app-facturas-modal #facturaModal (facturaConfirmada)="onFacturaConfirmada()"></app-facturas-modal>

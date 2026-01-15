@@ -1,0 +1,160 @@
+<div class="max-w-4xl mx-auto p-8 bg-white rounded shadow space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-primary">
+            {{ isEditMode ? 'Editar Paciente' : 'Agregar Paciente' }}
+        </h2>
+        <div class="flex gap-2">
+            <button *ngIf="isEditMode" type="button" (click)="deleteCliente()" class="bg-red-500 text-white px-4 py-2 rounded shadow hover:bg-red-600 transition" [disabled]="loading">Eliminar</button>
+        </div>
+    </div>
+
+    <!-- Formulario -->
+    <form [formGroup]="clienteForm" (ngSubmit)="onSubmit()" class="space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Nombre -->
+            <div class="flex flex-col gap-2">
+                <label for="nombre" class="font-medium text-gray-700"> Nombre <span class="text-red-500">*</span> </label>
+                <input
+                    id="nombre"
+                    type="text"
+                    formControlName="nombre"
+                    placeholder="Ingrese el nombre"
+                    class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    [class.border-red-500]="clienteForm.get('nombre')?.invalid && clienteForm.get('nombre')?.touched"
+                />
+                <small class="text-red-500" *ngIf="clienteForm.get('nombre')?.invalid && clienteForm.get('nombre')?.touched"> El nombre es requerido </small>
+            </div>
+
+            <!-- Apellido -->
+            <div class="flex flex-col gap-2">
+                <label for="apellido" class="font-medium text-gray-700"> Apellido <span class="text-red-500">*</span> </label>
+                <input
+                    id="apellido"
+                    type="text"
+                    formControlName="apellido"
+                    placeholder="Ingrese el apellido"
+                    class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    [class.border-red-500]="clienteForm.get('apellido')?.invalid && clienteForm.get('apellido')?.touched"
+                />
+                <small class="text-red-500" *ngIf="clienteForm.get('apellido')?.invalid && clienteForm.get('apellido')?.touched"> El apellido es requerido </small>
+            </div>
+
+            <!-- Tipo de Identificación -->
+            <div class="flex flex-col gap-2">
+                <label for="tipoIdentificacionId" class="font-medium text-gray-700 flex items-center gap-1">
+                    Tipo de Identificación <span class="text-red-500">*</span>
+                    <i class="pi pi-info-circle text-gray-400 cursor-help" pTooltip="Seleccione el tipo de identificación." tooltipPosition="right"></i>
+                </label>
+                <p-select
+                    id="tipoIdentificacionId"
+                    [options]="tiposIdentificacion"
+                    formControlName="tipoIdentificacionId"
+                    optionLabel="nombre"
+                    optionValue="id"
+                    placeholder="Seleccione un tipo"
+                    class="w-full border rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    [class.border-red-500]="clienteForm.get('tipoIdentificacionId')?.invalid && clienteForm.get('tipoIdentificacionId')?.touched"
+                >
+                </p-select>
+                <small class="text-red-500 flex items-center gap-1" *ngIf="clienteForm.get('tipoIdentificacionId')?.invalid && clienteForm.get('tipoIdentificacionId')?.touched">
+                    <i class="pi pi-exclamation-circle"></i>
+                    <span>El tipo de identificación es requerido</span>
+                </small>
+            </div>
+
+            <!-- Identificación -->
+            <div class="flex flex-col gap-2">
+                <label for="identificacion" class="font-medium text-gray-700"> Identificación <span class="text-red-500">*</span> </label>
+                <input
+                    id="identificacion"
+                    type="text"
+                    formControlName="identificacion"
+                    placeholder="Ingrese la identificación"
+                    class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    [class.border-red-500]="clienteForm.get('identificacion')?.invalid && clienteForm.get('identificacion')?.touched"
+                />
+                <small class="text-red-500" *ngIf="clienteForm.get('identificacion')?.invalid && clienteForm.get('identificacion')?.touched"> La identificación es requerida </small>
+            </div>
+
+            <!-- Tipo de Género -->
+            <div class="flex flex-col gap-2">
+                <label for="tipoGeneroId" class="font-medium text-gray-700"> Tipo de Género <span class="text-red-500">*</span> </label>
+                <p-select
+                    id="tipoGeneroId"
+                    [options]="tiposGenero"
+                    formControlName="tipoGeneroId"
+                    optionLabel="nombre"
+                    optionValue="id"
+                    placeholder="Seleccione un tipo"
+                    class="w-full border rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    [class.border-red-500]="clienteForm.get('tipoGeneroId')?.invalid && clienteForm.get('tipoGeneroId')?.touched"
+                ></p-select>
+                <small class="text-red-500" *ngIf="clienteForm.get('tipoGeneroId')?.invalid && clienteForm.get('tipoGeneroId')?.touched"> El tipo de género es requerido </small>
+            </div>
+            <!-- Fecha de Nacimiento -->
+            <div class="flex flex-col gap-2">
+                <label for="fechaNacimiento" class="font-medium text-gray-700"> Fecha de Nacimiento </label>
+                <p-datepicker
+                    id="fechaNacimiento"
+                    formControlName="fechaNacimiento"
+                    [showIcon]="true"
+                    dateFormat="dd/mm/yy"
+                    [maxDate]="maxDate"
+                    placeholder="Seleccione la fecha"
+                    [style]="{ width: '100%' }"
+                    [inputStyleClass]="'w-full p-2 border rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-primary-500 focus:border-primary-500'"
+                    [class.border-red-500]="clienteForm.get('fechaNacimiento')?.invalid && clienteForm.get('fechaNacimiento')?.touched"
+                ></p-datepicker>
+                <small class="text-red-500 flex items-center gap-1" *ngIf="clienteForm.get('fechaNacimiento')?.invalid && clienteForm.get('fechaNacimiento')?.touched">
+                    <i class="pi pi-exclamation-circle"></i>
+                    <span>Fecha inválida</span>
+                </small>
+            </div>
+            <!-- Estado Civil -->
+            <div class="flex flex-col gap-2">
+                <label for="estadoCivilId" class="font-medium text-gray-700"> Estado Civil <span class="text-red-500">*</span> </label>
+                <p-select
+                    id="estadoCivilId"
+                    [options]="estadosCiviles"
+                    formControlName="estadoCivilId"
+                    optionLabel="nombre"
+                    optionValue="id"
+                    placeholder="Seleccione un estado civil"
+                    class="w-full border rounded-lg transition-colors duration-200 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    [class.border-red-500]="clienteForm.get('estadoCivilId')?.invalid && clienteForm.get('estadoCivilId')?.touched"
+                ></p-select>
+                <small class="text-red-500" *ngIf="clienteForm.get('estadoCivilId')?.invalid && clienteForm.get('estadoCivilId')?.touched"> El estado civil es requerido </small>
+            </div>
+
+            <!-- Teléfono -->
+            <div class="flex flex-col gap-2">
+                <label for="telefono" class="font-medium text-gray-700"> Teléfono <span class="text-red-500">*</span> </label>
+                <input
+                    id="telefono"
+                    type="number"
+                    formControlName="telefono"
+                    placeholder="Ingrese el teléfono"
+                    class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    [class.border-red-500]="clienteForm.get('telefono')?.invalid && clienteForm.get('telefono')?.touched"
+                />
+                <small class="text-red-500" *ngIf="clienteForm.get('telefono')?.invalid && clienteForm.get('telefono')?.touched"> El teléfono es requerido y debe contener solo números </small>
+            </div>
+
+            <!-- Observaciones -->
+            <div class="flex flex-col gap-2 md:col-span-2">
+                <label for="observaciones" class="font-medium text-gray-700">Observaciones</label>
+                <textarea id="observaciones" formControlName="observaciones" placeholder="Observaciones (opcional)" rows="3" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"></textarea>
+            </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="flex justify-end gap-3 mt-4 pt-4 border-t">
+            <p-button label="Cancelar" icon="pi pi-times" styleClass="p-button-secondary p-button-outlined p-button-rounded" (onClick)="onCancel()" [disabled]="loading" pTooltip="Volver a la lista de clientes" tooltipPosition="top"></p-button>
+            <p-button label="Guardar" icon="pi pi-check" type="submit" styleClass="p-button-primary p-button-rounded" [disabled]="clienteForm.invalid || loading" [loading]="loading" pTooltip="Guardar cliente" tooltipPosition="top"></p-button>
+        </div>
+    </form>
+</div>
+
+<!-- Toast para notificaciones -->
+<p-toast></p-toast>

@@ -1,0 +1,141 @@
+<div class="container mx-auto p-6 bg-white rounded shadow w-full">
+    <button (click)="goBack()" class="mb-4 px-4 py-2 bg-primary-600 text-white rounded hover:bg-primary-700 transition flex items-center gap-2"><span class="pi pi-arrow-left"></span> Volver</button>
+
+    <!-- Indicador de carga -->
+    <div *ngIf="loading" class="text-center py-8">
+        <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+        <p class="mt-2 text-gray-600">Cargando información del cliente...</p>
+    </div>
+
+    <!-- Mensaje de error -->
+    <div *ngIf="!loading && !cliente" class="text-center py-8">
+        <div class="text-red-600 text-xl mb-2">Error al cargar el cliente</div>
+        <p class="text-gray-600">No se pudo cargar la información del cliente. Inténtalo de nuevo.</p>
+    </div>
+
+    <!-- Contenido cuando no está cargando -->
+    <ng-container *ngIf="!loading && cliente">
+        <!-- Card: Datos del Cliente -->
+        <h2 class="text-2xl font-bold mb-4 flex items-center gap-4">Cliente: {{ cliente?.nombre }} {{ cliente?.apellido }}</h2>
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-6 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4">
+                <div class="flex items-center">
+                    <span class="font-bold w-40">Nombre:</span>
+                    <span>{{ cliente?.nombre }}</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="font-bold w-40">Apellido:</span>
+                    <span>{{ cliente?.apellido }}</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="font-bold w-40">Tipo de Identificación: </span>
+                    <span>{{ cliente?.tipoIdentificacion?.nombre || cliente?.tipoIdentificacion?.nombre }}</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="font-bold w-40">Identificación:</span>
+                    <span>{{ cliente?.identificacion }}</span>
+                </div>
+                <div class="flex items-center">
+                    <span class="font-bold w-40">Teléfono:</span>
+                    <span>{{ cliente?.telefono }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Resumen de Facturas -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-8 flex flex-col md:flex-row gap-6 items-center justify-between">
+            <div class="flex flex-col items-center">
+                <span class="text-lg font-semibold text-black-900">Facturas Pagadas</span>
+                <span class="text-2xl font-bold text-green-700">{{ resumen.pagadas.cantidad }}</span>
+                <span class="text-green-700">Total: {{ resumen.pagadas.total | currency }}</span>
+            </div>
+            <div class="flex flex-col items-center">
+                <span class="text-lg font-semibold text-black-900">Facturas Pendientes</span>
+                <span class="text-2xl font-bold text-red-700">{{ resumen.pendientes.cantidad }}</span>
+                <span class="text-red-700">Total: {{ resumen.pendientes.total | currency }}</span>
+            </div>
+            <div class="flex flex-col items-center">
+                <span class="text-lg font-semibold text-black-900">Total Facturas</span>
+                <span class="text-2xl font-bold text-black-700">{{ resumen.totalFacturas }}</span>
+            </div>
+        </div>
+
+        <!-- Card: Facturas Pendientes -->
+        <div class="bg-white border border-red-200 rounded-lg p-6 shadow">
+            <h3 class="text-lg font-semibold text-red-700 mb-4">Facturas Pendientes</h3>
+            <ng-container *ngIf="facturasPendientes.length; else noPendientes">
+                <div class="space-y-6">
+                    <div *ngFor="let factura of facturasPendientes" class="bg-gray-50 border border-red-100 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 flex-1">
+                            <div class="flex items-center">
+                                <span class="font-bold w-40">N° Factura:</span>
+                                <span>{{ factura.serial || factura.id }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="font-bold w-40">Valor:</span>
+                                <span>{{ factura.total | currency }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="font-bold w-40">Fecha:</span>
+                                <span>{{ factura.fecha | date: 'medium' }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="font-bold w-40">Generada por:</span>
+                                <span>{{ factura.auxiliar?.fullName || '-' }}</span>
+                            </div>
+                            <div class="flex items-center md:col-span-2">
+                                <span class="font-bold w-40">Observaciones:</span>
+                                <span>{{ factura.observaciones || '-' }}</span>
+                            </div>
+                        </div>
+                        <a [routerLink]="['/facturas/ver', factura.id]" class="text-primary-600 hover:text-primary-700 transition" title="Ver factura">
+                            <span class="pi pi-eye text-2xl"></span>
+                        </a>
+                    </div>
+                </div>
+            </ng-container>
+            <ng-template #noPendientes>
+                <div class="text-gray-500 text-center py-4">No hay facturas pendientes.</div>
+            </ng-template>
+        </div>
+
+        <!-- Card: Facturas Pagadas -->
+        <div class="bg-white border border-green-200 rounded-lg p-6 mb-8 shadow mt-8">
+            <h3 class="text-lg font-semibold text-green-700 mb-4">Facturas Pagadas</h3>
+            <ng-container *ngIf="facturasPagadas.length; else noPagadas">
+                <div class="space-y-6">
+                    <div *ngFor="let factura of facturasPagadas" class="bg-gray-50 border border-green-100 rounded-lg p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 flex-1">
+                            <div class="flex items-center">
+                                <span class="font-bold w-40">N° Factura:</span>
+                                <span>{{ factura.serial || factura.id }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="font-bold w-40">Valor:</span>
+                                <span>{{ factura.total | currency }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="font-bold w-40">Fecha:</span>
+                                <span>{{ factura.fecha | date: 'medium' }}</span>
+                            </div>
+                            <div class="flex items-center">
+                                <span class="font-bold w-40">Generada por:</span>
+                                <span>{{ factura.auxiliar?.fullName || '-' }}</span>
+                            </div>
+                            <div class="flex items-center md:col-span-2">
+                                <span class="font-bold w-40">Observaciones:</span>
+                                <span>{{ factura.observaciones || '-' }}</span>
+                            </div>
+                        </div>
+                        <a [routerLink]="['/facturas/ver', factura.id]" class="text-primary-600 hover:text-primary-700 transition" title="Ver factura">
+                            <span class="pi pi-eye text-2xl"></span>
+                        </a>
+                    </div>
+                </div>
+            </ng-container>
+            <ng-template #noPagadas>
+                <div class="text-gray-500 text-center py-4">No hay facturas pagadas.</div>
+            </ng-template>
+        </div>
+    </ng-container>
+</div>

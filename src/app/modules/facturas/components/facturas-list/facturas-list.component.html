@@ -1,0 +1,59 @@
+<p-toast></p-toast> <p-confirmDialog></p-confirmDialog>
+<div class="card">
+    <app-button label="Agregar Factura" [icon]="'pi pi-plus'" routerLink="/mesas"></app-button>
+    <app-header-title title="Listado de Facturas" class="mt-8"></app-header-title>
+    
+    <!-- Botones de filtro por estado -->
+    <div class="flex gap-2 mb-4">
+        <button 
+            pButton 
+            label="Todas" 
+            [severity]="filtroEstado === 'todas' ? 'primary' : undefined"
+            [outlined]="filtroEstado !== 'todas'"
+            (click)="filtrarPorEstado('todas')"
+            title="Mostrar todas las facturas">
+        </button>
+        <button 
+            pButton 
+            label="Pagadas" 
+            [severity]="filtroEstado === 'Pagada' ? 'success' : undefined"
+            [outlined]="filtroEstado !== 'Pagada'"
+            (click)="filtrarPorEstado('Pagada')"
+            title="Mostrar solo facturas pagadas">
+        </button>
+        <button 
+            pButton 
+            label="Pendientes" 
+            [severity]="filtroEstado === 'Pendiente' ? 'warn' : undefined"
+            [outlined]="filtroEstado !== 'Pendiente'"
+            (click)="filtrarPorEstado('Pendiente')"
+            title="Mostrar solo facturas pendientes">
+        </button>
+        <button 
+            pButton 
+            label="Anuladas" 
+            [severity]="filtroEstado === 'Anulada' ? 'danger' : undefined"
+            [outlined]="filtroEstado !== 'Anulada'"
+            (click)="filtrarPorEstado('Anulada')"
+            title="Mostrar solo facturas anuladas">
+        </button>
+        <!-- <button 
+            pButton 
+            label="Limpiar Filtros" 
+            severity="secondary"
+            [outlined]="true"
+            (click)="limpiarFiltros()"
+            title="Limpiar todos los filtros aplicados">
+        </button> -->
+    </div>
+    
+    <app-table 
+    [data]="facturas" 
+    [configTable]="config" 
+    [menuInput]="menu" 
+    [loading]="loading" 
+    [totalCount]="totalCount" 
+    (onPaginacion)="OnPagination($event)" 
+    (onGenerarExcel)="onGenerarExcel($event)">
+</app-table>
+</div>
